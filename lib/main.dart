@@ -1,18 +1,22 @@
-
 import 'core/utils/common_imports.dart';
-
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await   Hive.initFlutter();
+  await Firebase.initializeApp();
+  await Hive.initFlutter();
   Hive.registerAdapter(ExpenseModelAdapter());
   Hive.registerAdapter(SyncActionAdapter());
   final expenseBox = await Hive.openBox<ExpenseModel>('expenses');
   final syncBox = await Hive.openBox<SyncAction>('sync_queue');
   // final Dio dio = DioClient.create();
   final currencyApi = CurrencyApi();
-  final expenseRepository =
-  ExpenseRepository(currencyApi, expenseBox, syncBox);
+  final firestore = FirestoreService();
+  final expenseRepository = ExpenseRepository(
+    currencyApi,
+    expenseBox,
+    syncBox,
+    firestore,
+  );
 
   runApp(MyApp(expenseRepository));
 }
@@ -29,14 +33,9 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Multi Currency Expense Tracker',
-        theme: ThemeData(
-          useMaterial3: true,
-          colorSchemeSeed: Colors.indigo,
-        ),
-        home:  ExpenseListPage(),
+        theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
+        home: ExpenseListPage(),
       ),
     );
   }
 }
-
-
